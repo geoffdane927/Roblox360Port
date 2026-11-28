@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xenosworks/xsdk
+          ref: 9e6de98f6b5d737bce0fecd2864edae94bdd2637
           path: xsdk
 
       - name: Install build dependencies
