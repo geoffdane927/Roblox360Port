@@ -3,45 +3,40 @@
 Last updated: 2026-11-27
 
 Status meanings:
-- **Scaffolded** — source exists but has not been built or verified.
-- **Buildable** — compiled and linked into a XEX with the documented toolchain.
+- **Scaffolded** — source, interface, build step, or test procedure exists. It may still be unbuilt or not integrated.
+- **Buildable** — compiled and linked into a XEX with the documented Xenon toolchain.
 - **Working** — functionally tested on an Xbox 360 console.
-- **Not started** — no implementation yet.
 
 ## Requested features
 
 | Feature | Status | Notes |
 |---|---|---|
-| Games folder beside default.xex | Scaffolded | CMake copies `Games/` beside the generated `default.xex`. The title reads `game:/Games/games.txt`. |
-| Game browser backed by a local file | Scaffolded | Native screen renders catalog entries and supports selection. It checks the selected file; it does not deserialize or run it yet. |
+| Games folder beside default.xex | Scaffolded | CMake copies `Games/` beside the generated XEX. |
+| Automatic game discovery | Scaffolded | Scans `game:/Games/` at startup; no manifest is needed. Regular `.rbxl` and `.rbxlx` files are listed alphabetically. |
+| Game browser | Scaffolded | Native screen displays discovered place filenames and supports selection. A checks that the selected file can be opened; it does not run the place. |
 | Xbox 360 controller support | Scaffolded | Uses xsdk's XAM controller API for D-pad, left stick, A, B and Back. |
-| Split-screen | Not started | Optional investigation after single-player engine startup works. |
+| Split-screen | Scaffolded | One-to-four-player viewport layout math exists in `SplitScreenLayout`. Per-player input, cameras, scene rendering and live split-screen integration remain to be connected. |
 
-## Native title
+## Native title and engine port
 
 | Area | Status | Notes |
 |---|---|---|
-| Separate Xbox 360 CMake target | Scaffolded | `Xbox360/CMakeLists.txt` uses `xsdk_add_xex(default)` and copies the Games directory beside the XEX. |
-| XEX startup and display | Scaffolded | Uses xsdk's title startup, GPU, present and bitmap text APIs. |
-| Game catalog | Scaffolded | Reads `game:/Games/games.txt`, validates place filenames and confines paths to the Games folder. |
-| Game file verification | Scaffolded | A confirms that the listed file can be opened. |
-| Roblox place deserialization | Not started | Needs the original 2007 serializer and DataModel initialization integrated into the console build. |
-| Roblox 3D rendering | Not started | Existing desktop graphics stack is not an Xbox backend. |
-| Host compiler checks | Scaffolded | Catalog, browser, controller and native menu sources passed local host C++ syntax/link checks and a host CMake build against lightweight xsdk API stubs. The Games folder copy was verified. This does not prove Xenon ABI or XEX compatibility. |
-| Cross-build workflow | Scaffolded | Added a GitHub Actions workflow to build xsdk's Xenon toolchain/runtime, compile the title, and upload default.xex plus Games/. No workflow result is available yet. |
-| Build with xsdk | Not started | The CMake target has not been built with the Xenon cross-compiler in this environment; no XEX has been produced. |
-| Hardware testing | Not started | No XEX has been run on the user's console. |
+| Separate Xbox 360 CMake target | Scaffolded | `Xbox360/CMakeLists.txt` uses `xsdk_add_xex(default)` and copies the deployment folder. |
+| XEX startup and display | Scaffolded | Uses xsdk splash, GPU, present and bitmap text APIs. Not yet confirmed by a Xenon build or console launch. |
+| Directory-based game catalog | Scaffolded | Uses `opendir/readdir/stat`; accepts regular files with `.rbxl` or `.rbxlx` extensions and ignores subdirectories/other files. |
+| Place-file path validation | Scaffolded | `PlaceRuntime` restricts the probe to a single filename under `game:/Games/`. |
+| Roblox place deserialization | Scaffolded | The platform-side probe and runtime seam exist. The original SerializerV2 and XML/binary deserialization have not been ported or connected. |
+| DataModel/runtime startup | Scaffolded | Integration findings and the intended initialization path are documented in `ENGINE_PORT_NOTES.md`; the original engine is not yet running on Xenon. |
+| Roblox 3D rendering | Scaffolded | `RenderBackend.h` defines the replacement renderer interface. No Xenon scene renderer is implemented yet; the desktop G3D/OpenGL backend is not usable as-is. |
+| Split-screen rendering | Scaffolded | Viewport partitioning is implemented for 1–4 players; renderer/camera integration remains outstanding. |
+| Host compiler checks | Scaffolded | Earlier browser/catalog/controller sources passed host C++ syntax/link checks with lightweight xsdk stubs. Those checks predate automatic directory scanning and the new engine seams. |
+| Cross-build workflow | Scaffolded | GitHub Actions builds a pinned xsdk Xenon toolchain/runtime, compiles the target, verifies deployment layout and uploads an artifact. |
+| Build with xsdk | Scaffolded | The build procedure and CI job exist, but no successful XEX build has been confirmed yet. |
+| Hardware testing | Scaffolded | Console test checklist: launch `default.xex`, verify automatic discovery, controller navigation, file open probe, and return-to-dashboard behavior. No console run has been performed. |
 
-## Source findings
+## Current limitations
 
-- The decompilation already has `RBX::UserInputBase` and `RBX::PlayerController`, but the desktop implementation depends on Windows and SDL/G3D types. The native shell uses xsdk's XAM input API instead.
-- The public xsdk SDK provides the Xenon GCC toolchain, XEX packaging, XAM controller input, GPU/present and bitmap text, plus POSIX file access under `game:/`.
-- The original engine is a December 2007 Windows decompilation. The full engine still needs a port of its platform layer, place loading and rendering.
-
-## Next steps
-
-1. Build this native target using the user's xsdk checkout and resolve actual Xenon compiler/linker errors.
-2. Run the browser XEX on the RGH console and confirm Games folder lookup, rendering and controller navigation.
-3. Inspect and port the original 2007 place deserializer into the console build.
-4. Port the engine's runtime and rendering backend, then connect A to load the selected place.
-5. Revisit split-screen after a working single-player place exists.
+- The browser discovers files automatically, but selecting one only probes that it can be opened. It does not deserialize or execute a Roblox place.
+- The original December 2007 engine depends on Windows APIs and a desktop G3D/OpenGL renderer. The serializer, platform/content layer, DataModel lifecycle, and Xenon renderer still need real ports.
+- Split-screen currently provides viewport geometry only, not four running players.
+- No Xenon build or Xbox 360 hardware test is claimed until those steps have actually succeeded.
