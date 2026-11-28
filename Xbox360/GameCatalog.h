@@ -10,14 +10,15 @@ namespace Xbox360
     {
         std::string id;
         std::string title;
-        // Resolved path under game:/Games/. The manifest cannot supply an arbitrary path.
+        // Resolved path under game:/Games/. Only a filename is accepted.
         std::string contentPath;
     };
 
     class GameCatalog
     {
     public:
-        bool load(const std::string& manifestPath);
+        // Scans one directory for regular .rbxl and .rbxlx files.
+        bool load(const std::string& directoryPath);
         void clear();
 
         const std::vector<GameEntry>& entries() const;
