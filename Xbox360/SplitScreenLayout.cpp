@@ -21,7 +21,7 @@ namespace Xbox360
         output[0].y = 0;
         output[0].width = playerCount == 1 ? screenWidth :
             (playerCount == 2 ? screenWidth : halfWidth);
-        output[0].height = playerCount <= 2 ? screenHeight : halfHeight;
+        output[0].height = playerCount == 1 ? screenHeight : halfHeight;
 
         if (playerCount >= 2)
         {
