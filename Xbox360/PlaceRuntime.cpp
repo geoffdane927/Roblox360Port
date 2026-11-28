@@ -12,7 +12,7 @@ namespace Xbox360
 
         const std::string filename = contentPath.substr(prefix.size());
         if (filename.empty() || filename.find('/') != std::string::npos ||
-            filename.find('\\\\') != std::string::npos ||
+            filename.find('\\') != std::string::npos ||
             filename.find("..") != std::string::npos)
             return PlaceOpenResult::InvalidPath;
 
