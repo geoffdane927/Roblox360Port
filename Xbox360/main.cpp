@@ -5,6 +5,7 @@
 
 #include "ControllerInput.h"
 #include "GameBrowser.h"
+#include "PlaceRuntime.h"
 
 #include "xsdk/gpu.h"
 #include "xsdk/kernel.h"
@@ -29,16 +30,6 @@ namespace
         FIRST_ROW_Y = 170,
         ROW_HEIGHT = 25,
     };
-
-    bool fileExists(const std::string& path)
-    {
-        FILE* file = std::fopen(path.c_str(), "rb");
-        if (!file)
-            return false;
-
-        std::fclose(file);
-        return true;
-    }
 
     void drawBrowser(
         const Xbox360::GameBrowser& browser,
@@ -149,7 +140,7 @@ namespace
             if (browser.update(input))
             {
                 const Xbox360::GameEntry* entry = browser.selected();
-                if (entry && fileExists(entry->contentPath))
+                if (entry && Xbox360::probePlaceFile(entry->contentPath) == Xbox360::PlaceOpenResult::ReadyForDeserializer)
                 {
                     status = "Found place file: " + entry->contentPath +
                         " (engine place loading is scaffolded, not implemented)";
