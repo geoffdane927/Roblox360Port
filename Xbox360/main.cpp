@@ -80,7 +80,7 @@ namespace
                 std::snprintf(line, sizeof(line), "%s %s  [%s]",
                     selected ? ">" : " ",
                     entries[i].title.c_str(),
-                    entries[i].contentPath.substr(13).c_str());
+                    entries[i].contentPath.substr(12).c_str());
                 xsdk_text_draw(80, FIRST_ROW_Y + static_cast<int32_t>(i - first) * ROW_HEIGHT,
                     1, selected ? SELECTED_ARGB : WHITE_ARGB, line);
             }
