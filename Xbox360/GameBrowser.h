@@ -11,7 +11,7 @@ namespace Xbox360
     public:
         GameBrowser();
 
-        bool load(const std::string& catalogPath);
+        bool load(const std::string& directoryPath);
         bool update(const ControllerFrame& input);
 
         void moveSelection(int amount);
