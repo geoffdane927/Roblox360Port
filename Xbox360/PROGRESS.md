@@ -11,7 +11,7 @@ Status meanings:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Game browser backed by a local file | Scaffolded | Added a catalog parser and example catalog format. No browser UI or content launching yet. |
+| Game browser backed by a local file | Scaffolded | Added catalog parsing plus a controller-driven selection model. No rendered browser UI or content launching yet. |
 | Xbox 360 controller support | Scaffolded | Added XInput polling and a bridge that maps controller input onto the engine's existing `UserInputBase` key interface. Not compiled against the XDK yet. |
 | Split-screen | Not started | Optional investigation after a single-player build works. |
 
@@ -28,6 +28,7 @@ Status meanings:
 
 ## Source findings
 
+- `GameBrowser` now supports edge-triggered up/down selection (D-pad or left stick) and A-button confirmation; it exposes the selected catalog entry to a future UI/loader.
 - The engine already has `RBX::UserInputBase` and `RBX::ControllerService`. The desktop `DxUserInput` implementation depends on MFC/ATL and DirectInput.
 - `RBX::PlayerController` reads movement through `UserInputBase::getNavKeys`. The new adapter maps the left stick to WASD movement, the right stick/D-pad to arrow navigation, and A to jump. This reuses the existing movement path instead of rewriting character movement.
 - `RBX::GuiRoot` and the existing GUI item classes provide a possible basis for the browser UI, but rendering still needs a console-compatible backend and an XEX startup path.
