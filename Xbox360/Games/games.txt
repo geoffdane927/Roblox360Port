@@ -1,0 +1,11 @@
+# Roblox 2007 Xbox 360 place catalogue
+# Put .rbxl or .rbxlx place files in this same Games folder.
+# Add one entry per place using:
+# unique_id|display title|filename.rbxl
+#
+# Example:
+# baseplate|Baseplate|Baseplate.rbxl
+#
+# Filenames must be simple names (letters, numbers, dots, _ and - only).
+# The browser resolves each filename under game:/Games/; it will not read
+# paths outside this folder.
