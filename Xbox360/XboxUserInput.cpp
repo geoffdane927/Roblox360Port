@@ -3,7 +3,7 @@
 namespace Xbox360
 {
     XboxUserInput::XboxUserInput()
-        : m_wrapMode(WRAP_AUTO)
+        : m_wrapMode(RBX::UserInputBase::WRAP_AUTO)
     {
     }
 
@@ -22,7 +22,7 @@ namespace Xbox360
         m_wrapMode = wrapMode;
     }
 
-    UserInputBase::WrapMode XboxUserInput::getWrapMode() const
+    RBX::UserInputBase::WrapMode XboxUserInput::getWrapMode() const
     {
         return m_wrapMode;
     }
