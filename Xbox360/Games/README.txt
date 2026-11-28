@@ -1,14 +1,13 @@
 GAMES FOLDER
 
-When deployed, this folder must sit beside default.xex.
+Put Roblox place files directly in this folder:
+  .rbxl  (binary place)
+  .rbxlx (XML place)
 
-Put Roblox place files (.rbxl or .rbxlx) in this folder.
-Edit games.txt to list them:
+The Xbox 360 game browser scans this directory automatically at startup.
+No manifest or configuration file is needed. Files are listed alphabetically;
+the filename becomes the displayed title, with underscores and hyphens
+converted to spaces.
 
-unique_id|Display title|filename.rbxl
-
-Example:
-baseplate|Baseplate|Baseplate.rbxl
-
-The current browser checks that a listed place file exists. Loading the
-Roblox place into the 2007 engine is not implemented yet.
+The current browser verifies that a selected place file can be opened. Loading
+the place into the 2007 Roblox engine is not implemented yet.
