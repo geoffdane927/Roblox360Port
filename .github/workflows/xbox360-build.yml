@@ -42,7 +42,11 @@ jobs:
       - name: Build xsdk runtime library
         env:
           TOOLCHAIN: ${{ runner.temp }}/xsdk-gcc/bin/powerpc-xsdk-elf-
-        run: make -C xsdk -j2 build/libxsdk.a build/host/libxsc.so
+          XSDK_TOOLCHAIN: ${{ runner.temp }}/xsdk-gcc
+        run: |
+          mkdir -p xsdk/build/check
+          "$XSDK_TOOLCHAIN/bin/powerpc-xsdk-elf-gcc" -mcpu=cell -fno-pic -std=gnu17 -O2 -g -Wall -Wextra -Werror -I xsdk/include -MMD -MP -c xsdk/tests/doloop_check.c -o xsdk/build/check/doloop_check.o
+          make -C xsdk -j2 build/libxsdk.a build/host/libxsc.so
 
       - name: Configure native Roblox browser
         env:
