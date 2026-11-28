@@ -1,35 +1,22 @@
 #include "GameCatalog.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
-#include <cstring>
+#include <dirent.h>
+#include <sys/stat.h>
 
 namespace
 {
-    std::string trim(const std::string& value)
-    {
-        const std::string::size_type first = value.find_first_not_of(" \t\r\n");
-        if (first == std::string::npos)
-            return std::string();
-
-        const std::string::size_type last = value.find_last_not_of(" \t\r\n");
-        return value.substr(first, last - first + 1);
-    }
-
-    std::string lineError(unsigned int lineNumber)
-    {
-        char message[96];
-        std::snprintf(message, sizeof(message), "Invalid Games/games.txt entry on line %u", lineNumber);
-        return std::string(message);
-    }
-
     bool validPlaceFilename(const std::string& filename)
     {
-        if (filename.empty() || filename.size() > 120 || filename.find("..") != std::string::npos)
+        if (filename.empty() || filename.size() > 120 ||
+            filename[0] == '.' || filename.find("..") != std::string::npos)
             return false;
 
         for (std::string::size_type i = 0; i < filename.size(); ++i)
         {
-            const char c = filename[i];
+            const unsigned char c = static_cast<unsigned char>(filename[i]);
             const bool valid = (c >= 'a' && c <= 'z') ||
                 (c >= 'A' && c <= 'Z') ||
                 (c >= '0' && c <= '9') ||
@@ -45,93 +32,75 @@ namespace
 
         std::string extension = filename.substr(dot);
         for (std::string::size_type i = 0; i < extension.size(); ++i)
-        {
-            if (extension[i] >= 'A' && extension[i] <= 'Z')
-                extension[i] = static_cast<char>(extension[i] - 'A' + 'a');
-        }
+            extension[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(extension[i])));
 
         return extension == ".rbxl" || extension == ".rbxlx";
     }
 
-    bool splitEntry(const std::string& line, Xbox360::GameEntry& entry)
+    std::string displayTitle(const std::string& filename)
     {
-        const std::string::size_type first = line.find('|');
-        if (first == std::string::npos)
-            return false;
+        const std::string::size_type dot = filename.find_last_of('.');
+        std::string title = filename.substr(0, dot);
+        for (std::string::size_type i = 0; i < title.size(); ++i)
+        {
+            if (title[i] == '_' || title[i] == '-')
+                title[i] = ' ';
+        }
+        return title;
+    }
 
-        const std::string::size_type second = line.find('|', first + 1);
-        if (second == std::string::npos || line.find('|', second + 1) != std::string::npos)
-            return false;
-
-        entry.id = trim(line.substr(0, first));
-        entry.title = trim(line.substr(first + 1, second - first - 1));
-        const std::string filename = trim(line.substr(second + 1));
-
-        if (entry.id.empty() || entry.title.empty() || !validPlaceFilename(filename))
-            return false;
-
-        entry.contentPath = "game:/Games/" + filename;
-        return true;
+    bool filenameLess(const Xbox360::GameEntry& left, const Xbox360::GameEntry& right)
+    {
+        const std::string& a = left.id;
+        const std::string& b = right.id;
+        const std::string::size_type count = a.size() < b.size() ? a.size() : b.size();
+        for (std::string::size_type i = 0; i < count; ++i)
+        {
+            const unsigned char ac = static_cast<unsigned char>(a[i]);
+            const unsigned char bc = static_cast<unsigned char>(b[i]);
+            const int al = std::tolower(ac);
+            const int bl = std::tolower(bc);
+            if (al != bl)
+                return al < bl;
+        }
+        return a.size() < b.size();
     }
 }
 
 namespace Xbox360
 {
-    bool GameCatalog::load(const std::string& manifestPath)
+    bool GameCatalog::load(const std::string& directoryPath)
     {
         clear();
 
-        FILE* input = std::fopen(manifestPath.c_str(), "rb");
-        if (!input)
+        DIR* directory = opendir(directoryPath.c_str());
+        if (!directory)
         {
-            m_lastError = "Cannot open game:/Games/games.txt";
+            m_lastError = "Cannot open game:/Games/";
             return false;
         }
 
-        char buffer[512];
-        unsigned int lineNumber = 0;
-        bool success = true;
-
-        while (std::fgets(buffer, sizeof(buffer), input))
+        struct dirent* item = NULL;
+        while ((item = readdir(directory)) != NULL)
         {
-            ++lineNumber;
-            const std::size_t length = std::strlen(buffer);
-            if (length > 0 && buffer[length - 1] != '\n' && !std::feof(input))
-            {
-                m_lastError = lineError(lineNumber) + ": line too long";
-                success = false;
-                break;
-            }
+            const std::string filename(item->d_name);
+            if (!validPlaceFilename(filename))
+                continue;
 
-            std::string line = trim(std::string(buffer));
-            if (line.empty() || line[0] == '#')
+            const std::string fullPath = directoryPath + "/" + filename;
+            struct stat info;
+            if (stat(fullPath.c_str(), &info) != 0 || !S_ISREG(info.st_mode))
                 continue;
 
             GameEntry entry;
-            if (!splitEntry(line, entry))
-            {
-                m_lastError = lineError(lineNumber);
-                success = false;
-                break;
-            }
-
+            entry.id = filename;
+            entry.title = displayTitle(filename);
+            entry.contentPath = "game:/Games/" + filename;
             m_entries.push_back(entry);
         }
 
-        if (std::ferror(input))
-        {
-            m_lastError = "Error reading game:/Games/games.txt";
-            success = false;
-        }
-
-        std::fclose(input);
-
-        if (!success)
-        {
-            m_entries.clear();
-            return false;
-        }
-
+        closedir(directory);
+        std::sort(m_entries.begin(), m_entries.end(), filenameLess);
         m_lastError.clear();
         return true;
     }
