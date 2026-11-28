@@ -1,5 +1,0 @@
-# Copy this file to the catalog path used by the Xbox 360 build.
-# Format: unique-id|display title|local content directory
-# Replace these examples with paths that exist on your console.
-baseplate|Baseplate|game:\\Games\\Baseplate
-obby01|Obstacle Course|game:\\Games\\Obby01
