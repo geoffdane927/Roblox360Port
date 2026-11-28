@@ -14,7 +14,7 @@ cmake -S . -B build -G Ninja \
 cmake --build build
 ```
 
-The build produces `build/default.xex` and copies `Xbox360/Games/` to `build/Games/`, beside the executable. The XEX is unsigned and is intended for an RGH/JTAG console that can launch homebrew titles.
+The build produces `build/default.xex` and copies `Xbox360/Games/` to `build/Games/`, beside the executable. The XEX is unsigned and is intended for an RGH/JTAG console that can launch homebrew titles. A GitHub Actions cross-build is defined in `.github/workflows/xbox360-build.yml`; it builds a pinned xsdk revision and uploads the same deployment folder as an artifact.
 
 ## Console folder layout
 
