@@ -4,7 +4,7 @@ This directory contains a separate Xbox 360 platform target and early porting sc
 
 ## Current scope
 
-- Read a local game catalog and expose entries to a browser UI.
+- Read a local game catalog, navigate entries, and confirm a selection.
 - Read Xbox 360 controller state through XInput and adapt it to Roblox's existing input interface.
 - Keep split-screen as a later investigation; it is not part of the first playable milestone.
 
@@ -18,7 +18,12 @@ baseplate|Baseplate|game:\\Games\\Baseplate
 obby01|Obstacle Course|game:\\Games\\Obby01
 ```
 
-Blank lines and lines whose first non-whitespace character is `#` are ignored. All three fields are required. The parser does not launch content yet; it only reads and validates catalog entries. The caller chooses the catalog path so the eventual XEX can use the storage location appropriate to the deployment.
+Blank lines and lines whose first non-whitespace character is `#` are ignored. All three fields are required. `GameCatalog` reads and validates entries; `GameBrowser` adds wraparound selection and A-button confirmation. The caller chooses the catalog path so the eventual XEX can use the storage location appropriate to the deployment. The selected entry is not launched yet.
+
+## Browser controls
+
+- D-pad up/down or left-stick up/down: change selection (one entry per press).
+- A: confirm the highlighted entry.
 
 ## Controller mapping
 
