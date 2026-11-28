@@ -4,18 +4,23 @@
 
 namespace
 {
-    float normalizeStick(SHORT value, SHORT deadzone)
+    float normalizeStick(int16_t value, int16_t deadzone)
     {
         if (value > -deadzone && value < deadzone)
             return 0.0f;
 
-        return static_cast<float>(value) / 32767.0f;
+        float normalized = static_cast<float>(value) / 32767.0f;
+        if (normalized > 1.0f)
+            normalized = 1.0f;
+        if (normalized < -1.0f)
+            normalized = -1.0f;
+        return normalized;
     }
 }
 
 namespace Xbox360
 {
-    bool ControllerFrame::isDown(WORD buttonMask) const
+    bool ControllerFrame::isDown(uint16_t buttonMask) const
     {
         return (buttons & buttonMask) != 0;
     }
@@ -27,28 +32,21 @@ namespace Xbox360
 
     bool ControllerInput::poll(unsigned int userIndex)
     {
-        XINPUT_STATE state;
-        std::memset(&state, 0, sizeof(state));
-
-        if (XInputGetState(userIndex, &state) != ERROR_SUCCESS)
+        INPUT_STATE state = {};
+        if (userIndex >= 4 || XamInputGetState(userIndex, 0, &state) != ERROR_SUCCESS)
         {
             std::memset(&m_frame, 0, sizeof(m_frame));
             return false;
         }
 
         m_frame.connected = true;
-        m_frame.buttons = state.Gamepad.wButtons;
-        m_frame.leftTrigger = state.Gamepad.bLeftTrigger;
-        m_frame.rightTrigger = state.Gamepad.bRightTrigger;
-        m_frame.leftX = normalizeStick(
-            state.Gamepad.sThumbLX, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-        m_frame.leftY = normalizeStick(
-            state.Gamepad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-        m_frame.rightX = normalizeStick(
-            state.Gamepad.sThumbRX, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-        m_frame.rightY = normalizeStick(
-            state.Gamepad.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-
+        m_frame.buttons = state.gamepad.buttons;
+        m_frame.leftTrigger = state.gamepad.left_trigger;
+        m_frame.rightTrigger = state.gamepad.right_trigger;
+        m_frame.leftX = normalizeStick(state.gamepad.thumb_lx, 7849);
+        m_frame.leftY = normalizeStick(state.gamepad.thumb_ly, 7849);
+        m_frame.rightX = normalizeStick(state.gamepad.thumb_rx, 8689);
+        m_frame.rightY = normalizeStick(state.gamepad.thumb_ry, 8689);
         return true;
     }
 
