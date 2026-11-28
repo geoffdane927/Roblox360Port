@@ -27,7 +27,8 @@ Status meanings:
 | Game file verification | Scaffolded | A confirms that the listed file can be opened. |
 | Roblox place deserialization | Not started | Needs the original 2007 serializer and DataModel initialization integrated into the console build. |
 | Roblox 3D rendering | Not started | Existing desktop graphics stack is not an Xbox backend. |
-| Build with xsdk | Not started | The CMake target has not been built in this environment; the local container has no network access or installed Xenon cross-compiler. |
+| Host compiler checks | Scaffolded | Catalog, browser, controller and native menu sources passed local host C++ syntax/link checks against lightweight xsdk API stubs. This does not prove Xenon ABI or XEX compatibility. |
+| Build with xsdk | Not started | The CMake target has not been built with the Xenon cross-compiler in this environment; no XEX has been produced. |
 | Hardware testing | Not started | No XEX has been run on the user's console. |
 
 ## Source findings
@@ -38,7 +39,7 @@ Status meanings:
 
 ## Next steps
 
-1. Build this native target using the user's xsdk checkout and resolve actual compiler/linker errors.
+1. Build this native target using the user's xsdk checkout and resolve actual Xenon compiler/linker errors.
 2. Run the browser XEX on the RGH console and confirm Games folder lookup, rendering and controller navigation.
 3. Inspect and port the original 2007 place deserializer into the console build.
 4. Port the engine's runtime and rendering backend, then connect A to load the selected place.
