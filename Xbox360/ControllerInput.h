@@ -1,22 +1,22 @@
 #ifndef XBOX360_CONTROLLER_INPUT_H
 #define XBOX360_CONTROLLER_INPUT_H
 
-#include <XInput.h>
+#include "xsdk/kernel.h"
 
 namespace Xbox360
 {
     struct ControllerFrame
     {
         bool connected;
-        WORD buttons;
-        BYTE leftTrigger;
-        BYTE rightTrigger;
+        uint16_t buttons;
+        uint8_t leftTrigger;
+        uint8_t rightTrigger;
         float leftX;
         float leftY;
         float rightX;
         float rightY;
 
-        bool isDown(WORD buttonMask) const;
+        bool isDown(uint16_t buttonMask) const;
     };
 
     class ControllerInput
