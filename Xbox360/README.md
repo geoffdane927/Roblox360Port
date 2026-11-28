@@ -1,34 +1,49 @@
-# Xbox 360 port work
+# Xbox 360 port
 
-This directory contains a separate Xbox 360 platform target and early porting scaffolding. It does not change the original Windows decompilation target.
+This is a separate native Xbox 360 title built with the public [xenosworks xsdk](https://github.com/xenosworks/xsdk) homebrew SDK. It does not modify the original Windows decompilation target.
 
-## Current scope
+## Build
 
-- Read a local game catalog, navigate entries, and confirm a selection.
-- Read Xbox 360 controller state through XInput and adapt it to Roblox's existing input interface.
-- Keep split-screen as a later investigation; it is not part of the first playable milestone.
+Build xsdk and its PowerPC toolchain first. Follow xsdk's `docs/GETTING_STARTED.md`; the SDK and GCC toolchain must already be built. Then, from this directory:
 
-## Game catalog format
-
-The catalog is UTF-8/ASCII text, one entry per line:
-
-```
-# id|display name|local content path
-baseplate|Baseplate|game:\\Games\\Baseplate
-obby01|Obstacle Course|game:\\Games\\Obby01
+```sh
+cmake -S . -B build -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$HOME/xsdk/cmake/xsdk.cmake" \
+  -DXSDK_TOOLCHAIN="$HOME/xsdk-gcc" \
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
-Blank lines and lines whose first non-whitespace character is `#` are ignored. All three fields are required. `GameCatalog` reads and validates entries; `GameBrowser` adds wraparound selection and A-button confirmation. The caller chooses the catalog path so the eventual XEX can use the storage location appropriate to the deployment. The selected entry is not launched yet.
+The build produces `build/default.xex` and copies `Xbox360/Games/` to `build/Games/`, beside the executable. The XEX is unsigned and is intended for an RGH/JTAG console that can launch homebrew titles.
 
-## Browser controls
+## Console folder layout
 
-- D-pad up/down or left-stick up/down: change selection (one entry per press).
-- A: confirm the highlighted entry.
+```
+default.xex
+Games/
+  games.txt
+  README.txt
+  Baseplate.rbxl
+  Obby.rbxlx
+```
 
-## Controller mapping
+The title reads `game:/Games/games.txt`. Each non-comment line has three fields separated by pipes:
 
-The XInput adapter maps the left stick to the existing WASD movement inputs, the right stick and D-pad to arrow inputs, A to jump, Start to Return, Back to Escape, and shoulder/trigger inputs to modifier keys. It exposes controller state through `RBX::UserInputBase`, which the existing `RBX::PlayerController` already consumes.
+```
+unique-id|display title|place-filename.rbxl
+```
 
-## Integration status
+Place filenames are restricted to simple filenames and must end in `.rbxl` or `.rbxlx`. The browser resolves them under `game:/Games/`, so a manifest entry cannot escape the Games folder. Add the corresponding place files to that same folder.
 
-The code here is an isolated foundation, not yet wired into Roblox's startup, renderer, or data model. It has not been compiled with the Xbox 360 XDK or tested on hardware. The next integration step is a minimal XEX entry point and a browser screen using the engine's existing GUI/rendering facilities.
+## Controls
+
+- D-pad or left stick up/down: move selection
+- A: check/open the selected entry
+- B: clear the selected-entry message
+- Back: exit to the dashboard
+
+At this stage A verifies that the selected place file can be opened and reports its path. The 2007 Roblox place deserializer, DataModel startup and game renderer have not yet been ported, so it does not execute the place yet.
+
+## Status
+
+See [PROGRESS.md](PROGRESS.md). The native browser target is a starting Xbox 360 XEX, not yet a port of the complete Roblox engine.
