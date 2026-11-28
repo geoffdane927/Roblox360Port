@@ -53,13 +53,13 @@ namespace
         xsdk_gpu_set_target(width, height);
         xsdk_text_draw(64, 54, 2, WHITE_ARGB, "ROBLOX 2007 - XBOX 360");
         xsdk_text_draw(64, 112, 1, MUTED_ARGB, "GAME BROWSER");
-        xsdk_text_draw(64, 140, 1, MUTED_ARGB, "Games are read from game:/Games/games.txt");
+        xsdk_text_draw(64, 140, 1, MUTED_ARGB, "Automatically scanning game:/Games/");
 
         if (entries.empty())
         {
-            xsdk_text_draw(80, FIRST_ROW_Y, 1, ERROR_ARGB, "No games are listed.");
+            xsdk_text_draw(80, FIRST_ROW_Y, 1, ERROR_ARGB, "No place files found.");
             xsdk_text_draw(80, FIRST_ROW_Y + ROW_HEIGHT, 1, WHITE_ARGB,
-                "Add entries to Games/games.txt and place the .rbxl files in Games/.");
+                "Copy .rbxl or .rbxlx files into the Games folder.");
         }
         else
         {
@@ -77,10 +77,8 @@ namespace
             {
                 char line[256];
                 const bool selected = i == browser.selectionIndex();
-                std::snprintf(line, sizeof(line), "%s %s  [%s]",
-                    selected ? ">" : " ",
-                    entries[i].title.c_str(),
-                    entries[i].contentPath.substr(12).c_str());
+                std::snprintf(line, sizeof(line), "%s %s",
+                    selected ? ">" : " ", entries[i].title.c_str());
                 xsdk_text_draw(80, FIRST_ROW_Y + static_cast<int32_t>(i - first) * ROW_HEIGHT,
                     1, selected ? SELECTED_ARGB : WHITE_ARGB, line);
             }
@@ -95,13 +93,13 @@ namespace
         Xbox360::GameBrowser browser;
         Xbox360::ControllerInput controller;
 
-        if (!browser.load("game:/Games/games.txt"))
+        if (!browser.load("game:/Games"))
             xsdk_log_write("browser: %s", browser.catalog().lastError().c_str());
         else
-            xsdk_log_write("browser: loaded %u game entries",
+            xsdk_log_write("browser: discovered %u place files",
                 static_cast<unsigned>(browser.catalog().entries().size()));
 
-        std::string status = "Select a place file. A checks that the file exists.";
+        std::string status = "Drop .rbxl or .rbxlx files in Games/. No manifest required.";
         uint32_t statusColor = MUTED_ARGB;
         bool previousB = false;
         uint32_t width = 0;
@@ -131,7 +129,6 @@ namespace
             return;
         }
 
-        // Establish a known background before the first text frame.
         uint32_t address = 0;
         result = xsdk_present_begin(&address, FRAME_TIMEOUT_MS);
         if (NT_SUCCESS(result))
@@ -155,13 +152,13 @@ namespace
                 if (entry && fileExists(entry->contentPath))
                 {
                     status = "Found place file: " + entry->contentPath +
-                        " (engine place loading is the next porting step)";
+                        " (engine place loading is scaffolded, not implemented)";
                     statusColor = SELECTED_ARGB;
                     xsdk_log_write("browser: selected %s", entry->contentPath.c_str());
                 }
                 else if (entry)
                 {
-                    status = "File not found: " + entry->contentPath;
+                    status = "Cannot open place file: " + entry->contentPath;
                     statusColor = ERROR_ARGB;
                     xsdk_log_write("browser: missing %s", entry->contentPath.c_str());
                 }
@@ -170,7 +167,7 @@ namespace
             const bool b = input.isDown(INPUT_GAMEPAD_B);
             if (b && !previousB)
             {
-                status = "Select a place file. A checks that the file exists.";
+                status = "Drop .rbxl or .rbxlx files in Games/. No manifest required.";
                 statusColor = MUTED_ARGB;
             }
             previousB = b;
