@@ -64,8 +64,8 @@ jobs:
       - name: Verify deployment layout
         run: |
           test -s Xbox360/build/default.xex
-          test -s Xbox360/build/Games/games.txt
           test -s Xbox360/build/Games/README.txt
+          ! find Xbox360/build/Games -maxdepth 1 -type f \( -iname '*.rbxl' -o -iname '*.rbxlx' \) | grep -q .
           file Xbox360/build/default.xex
 
       - name: Upload Xbox 360 build
