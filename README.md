@@ -6,7 +6,9 @@ This is a decompilation of Roblox as it was released in December 2007. We're wri
 
 We follow the conventions and tooling of the [LEGO Racers decompilation](https://github.com/isledecomp/racers).
 
-Keep in mind that this code reproduces the original release as it was, bugs included. It only builds for 32-bit Windows. If you're after a modern, cross-platform codebase, see [OpenRBX](https://github.com/OpenRBX-org/OpenRBX).
+Keep in mind that this code reproduces the original release as it was, bugs included. The original target only builds for 32-bit Windows. If you're after a modern, cross-platform codebase, see [OpenRBX](https://github.com/OpenRBX-org/OpenRBX).
+
+An experimental, separate Xbox 360 homebrew target is being developed under [Xbox360/](Xbox360/README.md). It uses the public xenosworks xsdk and does not alter the original Windows build. See its [progress tracker](Xbox360/PROGRESS.md).
 
 ## Progress
 
