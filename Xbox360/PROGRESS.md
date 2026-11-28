@@ -27,7 +27,8 @@ Status meanings:
 | Game file verification | Scaffolded | A confirms that the listed file can be opened. |
 | Roblox place deserialization | Not started | Needs the original 2007 serializer and DataModel initialization integrated into the console build. |
 | Roblox 3D rendering | Not started | Existing desktop graphics stack is not an Xbox backend. |
-| Host compiler checks | Scaffolded | Catalog, browser, controller and native menu sources passed local host C++ syntax/link checks against lightweight xsdk API stubs. This does not prove Xenon ABI or XEX compatibility. |
+| Host compiler checks | Scaffolded | Catalog, browser, controller and native menu sources passed local host C++ syntax/link checks and a host CMake build against lightweight xsdk API stubs. The Games folder copy was verified. This does not prove Xenon ABI or XEX compatibility. |
+| Cross-build workflow | Scaffolded | Added a GitHub Actions workflow to build xsdk's Xenon toolchain/runtime, compile the title, and upload default.xex plus Games/. No workflow result is available yet. |
 | Build with xsdk | Not started | The CMake target has not been built with the Xenon cross-compiler in this environment; no XEX has been produced. |
 | Hardware testing | Not started | No XEX has been run on the user's console. |
 
