@@ -37,7 +37,7 @@ jobs:
           PREFIX: ${{ runner.temp }}/xsdk-gcc
           WORK: ${{ runner.temp }}/xsdk-gcc-work
           JOBS: 2
-        run: ./xsdk/tools/toolchain/build.sh
+        run: bash ./xsdk/tools/toolchain/build.sh
 
       - name: Build xsdk runtime library
         env:
