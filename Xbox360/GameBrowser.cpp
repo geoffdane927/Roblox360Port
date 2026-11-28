@@ -29,27 +29,26 @@ namespace Xbox360
             return false;
         }
 
-        bool up = input.isDown(XINPUT_GAMEPAD_DPAD_UP) || input.leftY > 0.55f;
-        bool down = input.isDown(XINPUT_GAMEPAD_DPAD_DOWN) || input.leftY < -0.55f;
-        bool confirm = input.isDown(XINPUT_GAMEPAD_A);
+        const bool up = input.isDown(INPUT_GAMEPAD_DPAD_UP) || input.leftY > 0.55f;
+        const bool down = input.isDown(INPUT_GAMEPAD_DPAD_DOWN) || input.leftY < -0.55f;
+        const bool confirm = input.isDown(INPUT_GAMEPAD_A);
 
         if (up && !m_previousUp)
             moveSelection(-1);
         else if (down && !m_previousDown)
             moveSelection(1);
 
-        bool accepted = confirm && !m_previousConfirm && selected() != NULL;
+        const bool accepted = confirm && !m_previousConfirm && selected() != NULL;
 
         m_previousUp = up;
         m_previousDown = down;
         m_previousConfirm = confirm;
-
         return accepted;
     }
 
     void GameBrowser::moveSelection(int amount)
     {
-        unsigned int count = static_cast<unsigned int>(m_catalog.entries().size());
+        const unsigned int count = static_cast<unsigned int>(m_catalog.entries().size());
         if (count == 0)
         {
             m_selection = 0;
