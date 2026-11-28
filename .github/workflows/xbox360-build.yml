@@ -1,0 +1,73 @@
+name: Xbox 360 native build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - xbox360-port
+    paths:
+      - "Xbox360/**"
+      - ".github/workflows/xbox360-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-xbox360:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out Roblox 2007 fork
+        uses: actions/checkout@v4
+
+      - name: Check out public xsdk
+        uses: actions/checkout@v4
+        with:
+          repository: xenosworks/xsdk
+          path: xsdk
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev curl xz-utils patch python3 cmake ninja-build
+
+      - name: Build Xenon GCC toolchain
+        env:
+          PREFIX: ${{ runner.temp }}/xsdk-gcc
+          WORK: ${{ runner.temp }}/xsdk-gcc-work
+          JOBS: 2
+        run: ./xsdk/tools/toolchain/build.sh
+
+      - name: Build xsdk runtime library
+        env:
+          TOOLCHAIN: ${{ runner.temp }}/xsdk-gcc/bin/powerpc-xsdk-elf-
+        run: make -C xsdk -j2 build/libxsdk.a build/host/libxsc.so
+
+      - name: Configure native Roblox browser
+        env:
+          XSDK_ROOT: ${{ github.workspace }}/xsdk
+          XSDK_TOOLCHAIN: ${{ runner.temp }}/xsdk-gcc
+        run: |
+          cmake -S Xbox360 -B Xbox360/build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$XSDK_ROOT/cmake/xsdk.cmake" \
+            -DXSDK_TOOLCHAIN="$XSDK_TOOLCHAIN" \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build default.xex
+        run: cmake --build Xbox360/build --verbose
+
+      - name: Verify deployment layout
+        run: |
+          test -s Xbox360/build/default.xex
+          test -s Xbox360/build/Games/games.txt
+          test -s Xbox360/build/Games/README.txt
+          file Xbox360/build/default.xex
+
+      - name: Upload Xbox 360 build
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-2007-xbox360
+          path: |
+            Xbox360/build/default.xex
+            Xbox360/build/Games/
+          if-no-files-found: error
