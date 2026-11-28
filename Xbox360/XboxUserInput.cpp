@@ -41,15 +41,15 @@ namespace Xbox360
         switch (key)
         {
         case SDLK_SPACE:
-            return input.isDown(XINPUT_GAMEPAD_A);
+            return input.isDown(INPUT_GAMEPAD_A);
         case SDLK_1:
-            return input.isDown(XINPUT_GAMEPAD_X);
+            return input.isDown(INPUT_GAMEPAD_X);
         case SDLK_2:
-            return input.isDown(XINPUT_GAMEPAD_Y);
+            return input.isDown(INPUT_GAMEPAD_Y);
         case SDLK_3:
-            return input.isDown(XINPUT_GAMEPAD_B);
+            return input.isDown(INPUT_GAMEPAD_B);
         case SDLK_4:
-            return input.isDown(XINPUT_GAMEPAD_A);
+            return input.isDown(INPUT_GAMEPAD_A);
         case SDLK_w:
             return input.leftY > 0.35f;
         case SDLK_s:
@@ -59,25 +59,25 @@ namespace Xbox360
         case SDLK_d:
             return input.leftX > 0.35f;
         case SDLK_UP:
-            return input.isDown(XINPUT_GAMEPAD_DPAD_UP) || input.rightY > 0.35f;
+            return input.isDown(INPUT_GAMEPAD_DPAD_UP) || input.rightY > 0.35f;
         case SDLK_DOWN:
-            return input.isDown(XINPUT_GAMEPAD_DPAD_DOWN) || input.rightY < -0.35f;
+            return input.isDown(INPUT_GAMEPAD_DPAD_DOWN) || input.rightY < -0.35f;
         case SDLK_LEFT:
-            return input.isDown(XINPUT_GAMEPAD_DPAD_LEFT) || input.rightX < -0.35f;
+            return input.isDown(INPUT_GAMEPAD_DPAD_LEFT) || input.rightX < -0.35f;
         case SDLK_RIGHT:
-            return input.isDown(XINPUT_GAMEPAD_DPAD_RIGHT) || input.rightX > 0.35f;
+            return input.isDown(INPUT_GAMEPAD_DPAD_RIGHT) || input.rightX > 0.35f;
         case SDLK_LSHIFT:
-            return input.isDown(XINPUT_GAMEPAD_LEFT_SHOULDER);
+            return input.isDown(INPUT_GAMEPAD_LEFT_SHOULDER);
         case SDLK_RSHIFT:
-            return input.isDown(XINPUT_GAMEPAD_RIGHT_SHOULDER);
+            return input.isDown(INPUT_GAMEPAD_RIGHT_SHOULDER);
         case SDLK_LCTRL:
             return input.leftTrigger > 30;
         case SDLK_RCTRL:
             return input.rightTrigger > 30;
         case SDLK_RETURN:
-            return input.isDown(XINPUT_GAMEPAD_START);
+            return input.isDown(INPUT_GAMEPAD_START);
         case SDLK_ESCAPE:
-            return input.isDown(XINPUT_GAMEPAD_BACK);
+            return input.isDown(INPUT_GAMEPAD_BACK);
         default:
             return false;
         }
