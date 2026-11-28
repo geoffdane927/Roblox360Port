@@ -6,6 +6,8 @@ add_executable(default
     GameCatalog.cpp
     GameBrowser.cpp
     ControllerInput.cpp
+    PlaceRuntime.cpp
+    SplitScreenLayout.cpp
 )
 
 set_target_properties(default PROPERTIES
