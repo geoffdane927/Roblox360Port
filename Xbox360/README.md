@@ -21,19 +21,12 @@ The build produces `build/default.xex` and copies `Xbox360/Games/` to `build/Gam
 ```
 default.xex
 Games/
-  games.txt
   README.txt
   Baseplate.rbxl
   Obby.rbxlx
 ```
 
-The title reads `game:/Games/games.txt`. Each non-comment line has three fields separated by pipes:
-
-```
-unique-id|display title|place-filename.rbxl
-```
-
-Place filenames are restricted to simple filenames and must end in `.rbxl` or `.rbxlx`. The browser resolves them under `game:/Games/`, so a manifest entry cannot escape the Games folder. Add the corresponding place files to that same folder.
+Drop any `.rbxl` or `.rbxlx` place files directly into `Games/`. The browser scans the directory automatically on startup; no manifest or extra setup file is needed. Files are listed alphabetically. The filename is used as the display title, with underscores and hyphens converted to spaces. Subdirectories and unsupported extensions are ignored.
 
 ## Controls
 
@@ -42,7 +35,7 @@ Place filenames are restricted to simple filenames and must end in `.rbxl` or `.
 - B: clear the selected-entry message
 - Back: exit to the dashboard
 
-At this stage A verifies that the selected place file can be opened and reports its path. The 2007 Roblox place deserializer, DataModel startup and game renderer have not yet been ported, so it does not execute the place yet.
+At this stage A verifies that the selected place can be opened and reports its path. The 2007 Roblox place deserializer, DataModel startup and game renderer have not yet been ported, so it does not execute the place yet.
 
 ## Status
 
